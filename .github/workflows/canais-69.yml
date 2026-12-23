@@ -59,8 +59,10 @@ jobs:
           apk=app/build/outputs/apk/release/app-release.apk
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$tools/apksigner" verify --print-certs "$apk" > certificado.txt
-          grep -Fx 'Signer #1 certificate SHA-256 digest: dfcfdbd5f75edd460d4f1f746d62b3afca1c63acde66ac40155ff116b46ddcc8' certificado.txt
+          grep 'certificate SHA-256 digest:' certificado.txt
+          test "$(awk '/certificate SHA-256 digest:/ {print $NF}' certificado.txt | sort -u)" = 'dfcfdbd5f75edd460d4f1f746d62b3afca1c63acde66ac40155ff116b46ddcc8'
           "$tools/aapt" dump badging "$apk" > pacote.txt
+          head -1 pacote.txt
           grep -F "package: name='com.lpsm.player' versionCode='69' versionName='2.2.36'" pacote.txt
           cp "$apk" LPSM-Canais-2.2.36.apk
           sha256sum LPSM-Canais-2.2.36.apk > SHA256.txt
@@ -71,3 +73,4 @@ jobs:
             android/LPSM-Canais-2.2.36.apk
             android/SHA256.txt
           if-no-files-found: error
+
