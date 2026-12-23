@@ -1056,89 +1056,13 @@ class LpsmApi(
         onPartial: ((List<MediaEntry>) -> Unit)? = null
     ): List<MediaEntry> {
 
-        val connection =
-            openGet(
-
-                originalUrl =
-                    PlaylistInput.address(url),
-
-                accept =
-                    "application/x-mpegURL," +
-                        "application/vnd.apple.mpegurl," +
-                        "audio/x-mpegurl," +
-                        "text/plain," +
-                        "*/*",
-
-                connectTimeout =
-                    PLAYLIST_CONNECT_TIMEOUT,
-
-                readTimeout =
-                    PLAYLIST_READ_TIMEOUT
+        PlaylistHttp.open(url, com.lpsm.player.BuildConfig.VERSION_NAME).use { response ->
+            val body = response.body ?: throw PlaylistFailure("A lista não retornou dados.")
+            val stream = PlaylistInput.decoded(body.byteStream())
+            val reader = BufferedReader(
+                InputStreamReader(stream, body.contentType()?.charset() ?: Charsets.UTF_8),
+                64 * 1024
             )
-
-
-        try {
-
-            val code =
-                connection.responseCode
-
-
-            if (
-                code !in 200..299
-            ) {
-
-                val message =
-                    when {
-
-                        code ==
-                            401 ->
-
-                            "A lista recusou usuário ou senha (HTTP 401)."
-
-
-                        code ==
-                            403 ->
-
-                            "O servidor da lista bloqueou o acesso (HTTP 403)."
-
-
-                        code ==
-                            404 ->
-
-                            "A URL da lista não foi encontrada (HTTP 404)."
-
-
-                        code >=
-                            500 ->
-
-                            "O servidor da lista está com erro (HTTP $code)."
-
-
-                        else ->
-
-                            "Falha ao carregar lista (HTTP $code)."
-                    }
-
-
-                throw PlaylistFailure(
-                    message
-                )
-            }
-
-
-            val stream = PlaylistInput.decoded(connection.inputStream)
-            val reader =
-                BufferedReader(
-                    InputStreamReader(
-                        stream,
-                        responseCharset(
-                            connection
-                        )
-                    ),
-                    64 * 1024
-                )
-
-
             reader.use {
 
                 /*
@@ -1228,9 +1152,6 @@ class LpsmApi(
                 return parsed
             }
 
-        } finally {
-
-            connection.disconnect()
         }
     }
 }

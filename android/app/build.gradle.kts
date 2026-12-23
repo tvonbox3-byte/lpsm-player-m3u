@@ -14,8 +14,8 @@ android {
         minSdk = 21
         targetSdk = 35
 
-        versionCode = 69
-        versionName = "2.2.36"
+        versionCode = 70
+        versionName = "2.2.37"
 
         buildConfigField(
             "String",
@@ -87,6 +87,7 @@ android {
 }
 
 dependencies {
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
     testImplementation("junit:junit:4.13.2")
 
     implementation(

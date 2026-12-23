@@ -3223,7 +3223,7 @@ class MainActivity : AppCompatActivity() {
                 } catch (
                     e: Exception
                 ) {
-                    errors += PlaylistInput.reason(e)
+                    errors += "Lista ${playlistIndex + 1} • ${PlaylistInput.reason(e)}"
                 }
             }
 
@@ -3270,8 +3270,7 @@ class MainActivity : AppCompatActivity() {
                             .isNotEmpty()
                     ) {
 
-                        b.message.text =
-                            "Usando a última lista salva. A atualização do servidor está indisponível."
+                        toast(errors.firstOrNull() ?: "Não foi possível atualizar a lista.")
 
                         return@runOnUiThread
                     }
@@ -3286,7 +3285,7 @@ class MainActivity : AppCompatActivity() {
 
                         } else {
 
-                            errors.firstOrNull() ?: "A lista está indisponível. Tente novamente."
+                            errors.take(3).joinToString("\n").ifBlank { "A lista está indisponível. Tente novamente." }
                         }
 
                     showFailure(
@@ -3327,9 +3326,8 @@ class MainActivity : AppCompatActivity() {
                         )
                     }
 
-                    if (keepCompleteCache) {
-                        b.message.text =
-                            "Lista salva mantida • atualização do servidor incompleta"
+                    if (errors.isNotEmpty()) {
+                        toast(errors.first())
                     } else if (errors.isEmpty()) {
                         val liveCount =
                             displayIndexes.byType[ContentType.LIVE]
