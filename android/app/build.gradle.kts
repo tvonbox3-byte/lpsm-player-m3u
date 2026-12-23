@@ -14,8 +14,8 @@ android {
         minSdk = 21
         targetSdk = 35
 
-        versionCode = 68
-        versionName = "2.2.35"
+        versionCode = 69
+        versionName = "2.2.36"
 
         buildConfigField(
             "String",
@@ -87,6 +87,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
 
     implementation(
         "androidx.core:core-ktx:1.15.0"

@@ -3221,11 +3221,9 @@ class MainActivity : AppCompatActivity() {
                     }
 
                 } catch (
-                    e: Throwable
+                    e: Exception
                 ) {
-
-                    errors +=
-                        "${playlist.name}: ${e.message ?: "indisponível"}"
+                    errors += PlaylistInput.reason(e)
                 }
             }
 
@@ -3288,7 +3286,7 @@ class MainActivity : AppCompatActivity() {
 
                         } else {
 
-                            "A lista está indisponível. Corrija a URL no painel e toque em tentar novamente."
+                            errors.firstOrNull() ?: "A lista está indisponível. Tente novamente."
                         }
 
                     showFailure(

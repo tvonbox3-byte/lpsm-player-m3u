@@ -718,7 +718,7 @@ class LpsmApi(
             )
         ) {
 
-            throw IllegalStateException(
+            throw PlaylistFailure(
                 "URL inválida. Use http:// ou https://"
             )
         }
@@ -784,7 +784,7 @@ class LpsmApi(
 
                     connection.disconnect()
 
-                    throw IllegalStateException(
+                    throw PlaylistFailure(
                         "O servidor redirecionou a lista sem informar o novo endereço."
                     )
                 }
@@ -797,7 +797,7 @@ class LpsmApi(
 
                     connection.disconnect()
 
-                    throw IllegalStateException(
+                    throw PlaylistFailure(
                         "A lista possui redirecionamentos demais."
                     )
                 }
@@ -826,7 +826,7 @@ class LpsmApi(
         }
 
 
-        throw IllegalStateException(
+        throw PlaylistFailure(
             "Não foi possível abrir a URL."
         )
     }
@@ -1017,7 +1017,7 @@ class LpsmApi(
                     }
 
 
-                throw IllegalStateException(
+                throw PlaylistFailure(
                     if (
                         error.isBlank()
                     ) {
@@ -1060,7 +1060,7 @@ class LpsmApi(
             openGet(
 
                 originalUrl =
-                    url,
+                    PlaylistInput.address(url),
 
                 accept =
                     "application/x-mpegURL," +
@@ -1086,30 +1086,6 @@ class LpsmApi(
             if (
                 code !in 200..299
             ) {
-
-                val errorText =
-                    try {
-
-                        readResponseText(
-                            connection,
-                            false
-                        )
-                            .replace(
-                                Regex(
-                                    "\\s+"
-                                ),
-                                " "
-                            )
-                            .trim()
-                            .take(200)
-
-                    } catch (
-                        _: Exception
-                    ) {
-
-                        ""
-                    }
-
 
                 val message =
                     when {
@@ -1138,31 +1114,19 @@ class LpsmApi(
                             "O servidor da lista está com erro (HTTP $code)."
 
 
-                        errorText
-                            .isNotBlank() ->
-
-                            "Falha HTTP $code: $errorText"
-
-
                         else ->
 
                             "Falha ao carregar lista (HTTP $code)."
                     }
 
 
-                throw IllegalStateException(
+                throw PlaylistFailure(
                     message
                 )
             }
 
 
-            val stream =
-                responseStream(
-                    connection,
-                    true
-                )
-
-
+            val stream = PlaylistInput.decoded(connection.inputStream)
             val reader =
                 BufferedReader(
                     InputStreamReader(
@@ -1181,43 +1145,7 @@ class LpsmApi(
                  * Verifica o início da resposta
                  * antes de mandar para o parser.
                  */
-                it.mark(
-                    32 * 1024
-                )
-
-
-                val previewChars =
-                    CharArray(
-                        8 * 1024
-                    )
-
-
-                val read =
-                    it.read(
-                        previewChars
-                    )
-
-
-                val preview =
-                    if (
-                        read > 0
-                    ) {
-
-                        String(
-                            previewChars,
-                            0,
-                            read
-                        )
-
-                    } else {
-
-                        ""
-                    }
-
-
-                it.reset()
-
-
+                val preview = PlaylistInput.preview(it)
                 val normalizedPreview =
                     preview
                         .trimStart(
@@ -1234,7 +1162,7 @@ class LpsmApi(
                     normalizedPreview.isBlank()
                 ) {
 
-                    throw IllegalStateException(
+                    throw PlaylistFailure(
                         "O servidor retornou uma lista vazia."
                     )
                 }
@@ -1253,7 +1181,7 @@ class LpsmApi(
                         normalizedPreview
                 ) {
 
-                    throw IllegalStateException(
+                    throw PlaylistFailure(
                         "O endereço retornou uma página HTML em vez de uma lista M3U."
                     )
                 }
@@ -1272,7 +1200,7 @@ class LpsmApi(
                         normalizedPreview
                 ) {
 
-                    throw IllegalStateException(
+                    throw PlaylistFailure(
                         "Usuário ou senha da lista estão incorretos."
                     )
                 }
@@ -1291,7 +1219,7 @@ class LpsmApi(
                     parsed.isEmpty()
                 ) {
 
-                    throw IllegalStateException(
+                    throw PlaylistFailure(
                         "A URL respondeu, mas nenhum canal ao vivo M3U foi encontrado."
                     )
                 }
