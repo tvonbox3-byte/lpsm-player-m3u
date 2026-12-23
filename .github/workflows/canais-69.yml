@@ -57,7 +57,7 @@ jobs:
           set -eo pipefail
           gradle testReleaseUnitTest assembleRelease
           apk=app/build/outputs/apk/release/app-release.apk
-          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          tools="$ANDROID_HOME/build-tools/34.0.0"
           "$tools/apksigner" verify --print-certs "$apk" > certificado.txt
           grep 'certificate SHA-256 digest:' certificado.txt
           test "$(awk '/certificate SHA-256 digest:/ {print $NF}' certificado.txt | sort -u)" = 'dfcfdbd5f75edd460d4f1f746d62b3afca1c63acde66ac40155ff116b46ddcc8'
